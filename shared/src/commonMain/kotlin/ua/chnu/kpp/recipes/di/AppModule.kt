@@ -13,6 +13,11 @@ import ua.chnu.kpp.recipes.data.auth.RemoteAuthRepository
 import ua.chnu.kpp.recipes.data.auth.SessionEvents
 import ua.chnu.kpp.recipes.data.auth.TokenStorage
 import ua.chnu.kpp.recipes.data.local.SettingsOnboardingRepository
+import ua.chnu.kpp.recipes.data.local.db.RecipesDatabase
+import ua.chnu.kpp.recipes.data.local.db.getRoomDatabase
+import ua.chnu.kpp.recipes.data.recipes.RemoteRecipesRepository
+import ua.chnu.kpp.recipes.data.recipes.RoomSavedRecipesRepository
+import ua.chnu.kpp.recipes.data.remote.RecipesApi
 import ua.chnu.kpp.recipes.data.remote.createHttpClient
 import ua.chnu.kpp.recipes.domain.auth.AuthRepository
 import ua.chnu.kpp.recipes.domain.auth.GetCurrentUserUseCase
@@ -23,9 +28,18 @@ import ua.chnu.kpp.recipes.domain.auth.SignOutUseCase
 import ua.chnu.kpp.recipes.domain.onboarding.CompleteOnboardingUseCase
 import ua.chnu.kpp.recipes.domain.onboarding.IsOnboardingPassedUseCase
 import ua.chnu.kpp.recipes.domain.onboarding.OnboardingRepository
+import ua.chnu.kpp.recipes.domain.recipes.GetRecipesUseCase
+import ua.chnu.kpp.recipes.domain.recipes.ObserveSavedRecipeIdsUseCase
+import ua.chnu.kpp.recipes.domain.recipes.ObserveSavedRecipesUseCase
+import ua.chnu.kpp.recipes.domain.recipes.RecipesRepository
+import ua.chnu.kpp.recipes.domain.recipes.RemoveSavedRecipeUseCase
+import ua.chnu.kpp.recipes.domain.recipes.SavedRecipesRepository
+import ua.chnu.kpp.recipes.domain.recipes.ToggleSavedRecipeUseCase
 import ua.chnu.kpp.recipes.ui.home.HomeViewModel
 import ua.chnu.kpp.recipes.ui.login.LoginViewModel
 import ua.chnu.kpp.recipes.ui.onboarding.OnboardingViewModel
+import ua.chnu.kpp.recipes.ui.recipes.RecipesViewModel
+import ua.chnu.kpp.recipes.ui.saved.SavedRecipesViewModel
 
 val dataModule = module {
     includes(platformModule)
@@ -37,6 +51,15 @@ val dataModule = module {
     single { createHttpClient(tokenStorage = get(), sessionEvents = get()) }
     singleOf(::AuthApi)
     singleOf(::RemoteAuthRepository) { bind<AuthRepository>() }
+
+    // Lab 9: one database instance for the whole app; the builder comes from platformModule
+    single { getRoomDatabase(get()) }
+    single { get<RecipesDatabase>().recipeDao() }
+    single { get<RecipesDatabase>().recipeDetailsDao() }
+    single { get<RecipesDatabase>().ingredientDao() }
+    singleOf(::RecipesApi)
+    singleOf(::RemoteRecipesRepository) { bind<RecipesRepository>() }
+    single<SavedRecipesRepository> { RoomSavedRecipesRepository(recipeDao = get()) }
 }
 
 val domainModule = module {
@@ -47,6 +70,11 @@ val domainModule = module {
     factoryOf(::GetCurrentUserUseCase)
     factoryOf(::SignOutUseCase)
     factoryOf(::ObserveSessionExpiredUseCase)
+    factoryOf(::GetRecipesUseCase)
+    factoryOf(::ObserveSavedRecipesUseCase)
+    factoryOf(::ObserveSavedRecipeIdsUseCase)
+    factoryOf(::ToggleSavedRecipeUseCase)
+    factoryOf(::RemoveSavedRecipeUseCase)
 }
 
 val presentationModule = module {
@@ -54,6 +82,8 @@ val presentationModule = module {
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::LoginViewModel)
     viewModelOf(::HomeViewModel)
+    viewModelOf(::RecipesViewModel)
+    viewModelOf(::SavedRecipesViewModel)
 }
 
 val appModule = module {

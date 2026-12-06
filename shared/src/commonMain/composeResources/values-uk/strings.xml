@@ -42,4 +42,21 @@
     <string name="error_username_chars">Дозволені лише латинські літери, цифри та . _ -</string>
     <string name="error_password_empty">Введіть пароль</string>
     <string name="error_password_short">Пароль має містити щонайменше %1$d символів</string>
+    <!-- Lab 9: recipes from the network and the local database -->
+    <string name="app_title">Смаколик</string>
+    <string name="tab_recipes">Рецепти</string>
+    <string name="tab_saved">Збережені</string>
+    <string name="recipes_load_error">Не вдалося завантажити рецепти</string>
+    <string name="recipe_meta">%1$s · %2$s</string>
+    <string name="recipe_stats">★ %1$s · %2$d хв · %3$d ккал</string>
+    <string name="recipe_save">Зберегти в базу даних</string>
+    <string name="recipe_unsave">Видалити з бази даних</string>
+    <string name="snack_saved">Збережено: %1$s</string>
+    <string name="snack_removed">Видалено: %1$s</string>
+    <string name="saved_empty_title">Поки нічого не збережено</string>
+    <string name="saved_empty_text">Натисніть закладку біля рецепта, щоб зберегти його на пристрої.</string>
+    <string name="saved_servings">Порцій: %1$d · підготовка %2$d хв · готування %3$d хв</string>
+    <string name="saved_meal_types">Прийом їжі: %1$s</string>
+    <string name="saved_ingredients">Інгредієнти (%1$d): %2$s</string>
+    <string name="saved_count">У базі даних: %1$d</string>
 </resources>

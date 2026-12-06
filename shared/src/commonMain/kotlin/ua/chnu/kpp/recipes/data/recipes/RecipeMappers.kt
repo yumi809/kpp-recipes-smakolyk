@@ -1,0 +1,62 @@
+package ua.chnu.kpp.recipes.data.recipes
+
+import ua.chnu.kpp.recipes.data.local.db.entity.IngredientEntity
+import ua.chnu.kpp.recipes.data.local.db.entity.RecipeDetailsEntity
+import ua.chnu.kpp.recipes.data.local.db.entity.RecipeEntity
+import ua.chnu.kpp.recipes.data.local.db.relation.SavedRecipeRelation
+import ua.chnu.kpp.recipes.data.remote.dto.RecipeDto
+import ua.chnu.kpp.recipes.domain.recipes.Recipe
+
+private const val MEAL_TYPES_SEPARATOR = ", "
+
+internal fun RecipeDto.toDomain() = Recipe(
+    id = id,
+    name = name,
+    cuisine = cuisine,
+    difficulty = difficulty,
+    imageUrl = image,
+    rating = rating,
+    prepTimeMinutes = prepTimeMinutes,
+    cookTimeMinutes = cookTimeMinutes,
+    servings = servings,
+    caloriesPerServing = caloriesPerServing,
+    mealTypes = mealType,
+    ingredients = ingredients,
+)
+
+internal fun Recipe.toEntity(savedAt: Long) = RecipeEntity(
+    id = id,
+    name = name,
+    cuisine = cuisine,
+    difficulty = difficulty,
+    image = imageUrl,
+    rating = rating,
+    savedAt = savedAt,
+)
+
+internal fun Recipe.toDetailsEntity() = RecipeDetailsEntity(
+    recipeId = id,
+    prepTimeMinutes = prepTimeMinutes,
+    cookTimeMinutes = cookTimeMinutes,
+    servings = servings,
+    caloriesPerServing = caloriesPerServing,
+    mealTypes = mealTypes.joinToString(MEAL_TYPES_SEPARATOR),
+)
+
+internal fun Recipe.toIngredientEntities() =
+    ingredients.mapIndexed { index, name -> IngredientEntity(recipeId = id, position = index, name = name) }
+
+internal fun SavedRecipeRelation.toDomain() = Recipe(
+    id = recipe.id,
+    name = recipe.name,
+    cuisine = recipe.cuisine,
+    difficulty = recipe.difficulty,
+    imageUrl = recipe.image,
+    rating = recipe.rating,
+    prepTimeMinutes = details?.prepTimeMinutes ?: 0,
+    cookTimeMinutes = details?.cookTimeMinutes ?: 0,
+    servings = details?.servings ?: 0,
+    caloriesPerServing = details?.caloriesPerServing ?: 0,
+    mealTypes = details?.mealTypes?.split(MEAL_TYPES_SEPARATOR)?.filter { it.isNotBlank() }.orEmpty(),
+    ingredients = ingredients.sortedBy { it.position }.map { it.name },
+)

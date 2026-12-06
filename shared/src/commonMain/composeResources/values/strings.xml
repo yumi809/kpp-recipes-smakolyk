@@ -42,4 +42,21 @@
     <string name="error_username_chars">Only latin letters, digits and . _ - are allowed</string>
     <string name="error_password_empty">Enter your password</string>
     <string name="error_password_short">Password must have at least %1$d characters</string>
+    <!-- Lab 9: recipes from the network and the local database -->
+    <string name="app_title">Smakolyk</string>
+    <string name="tab_recipes">Recipes</string>
+    <string name="tab_saved">Saved</string>
+    <string name="recipes_load_error">Could not load recipes</string>
+    <string name="recipe_meta">%1$s · %2$s</string>
+    <string name="recipe_stats">★ %1$s · %2$d min · %3$d kcal</string>
+    <string name="recipe_save">Save to the database</string>
+    <string name="recipe_unsave">Remove from the database</string>
+    <string name="snack_saved">Saved: %1$s</string>
+    <string name="snack_removed">Removed: %1$s</string>
+    <string name="saved_empty_title">Nothing saved yet</string>
+    <string name="saved_empty_text">Tap the bookmark on a recipe to keep it on this device.</string>
+    <string name="saved_servings">Servings: %1$d · prep %2$d min · cook %3$d min</string>
+    <string name="saved_meal_types">Meal: %1$s</string>
+    <string name="saved_ingredients">Ingredients (%1$d): %2$s</string>
+    <string name="saved_count">%1$d in the database</string>
 </resources>
