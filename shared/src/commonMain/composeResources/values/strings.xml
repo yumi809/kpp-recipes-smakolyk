@@ -48,7 +48,7 @@
     <string name="tab_saved">Saved</string>
     <string name="recipes_load_error">Could not load recipes</string>
     <string name="recipe_meta">%1$s · %2$s</string>
-    <string name="recipe_stats">★ %1$s · %2$d min · %3$d kcal</string>
+    <string name="recipe_stats">★ %1$s (%4$d) · %2$d min · %3$d kcal</string>
     <string name="recipe_save">Save to the database</string>
     <string name="recipe_unsave">Remove from the database</string>
     <string name="snack_saved">Saved: %1$s</string>

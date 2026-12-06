@@ -10,8 +10,8 @@ import androidx.room3.PrimaryKey
  * The primary key is the recipe id from the API, so the same recipe cannot be saved twice and the
  * network list can tell which recipes are already in the database.
  *
- * Designed with a gap on purpose (needed for the migrations in lab 10):
- * the API field `reviewCount` is not stored yet.
+ * Lab 10, version 2: `review_count` added — a new NOT NULL column, so it needs a default value
+ * for the rows that already exist (automatic migration 1 -> 2).
  */
 @Entity(tableName = "recipes")
 data class RecipeEntity(
@@ -22,4 +22,5 @@ data class RecipeEntity(
     val image: String,
     val rating: Double,
     @ColumnInfo(name = "saved_at") val savedAt: Long,
+    @ColumnInfo(name = "review_count", defaultValue = "0") val reviewCount: Int = 0,
 )

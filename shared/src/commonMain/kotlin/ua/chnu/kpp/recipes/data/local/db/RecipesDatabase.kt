@@ -1,5 +1,6 @@
 package ua.chnu.kpp.recipes.data.local.db
 
+import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
@@ -18,8 +19,11 @@ const val DATABASE_FILE_NAME = "smakolyk.db"
 
 @Database(
     entities = [RecipeEntity::class, RecipeDetailsEntity::class, IngredientEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), // + recipes.review_count (default 0)
+    ],
 )
 @ConstructedBy(RecipesDatabaseConstructor::class)
 abstract class RecipesDatabase : RoomDatabase() {

@@ -16,6 +16,7 @@ internal fun RecipeDto.toDomain() = Recipe(
     difficulty = difficulty,
     imageUrl = image,
     rating = rating,
+    reviewCount = reviewCount,
     prepTimeMinutes = prepTimeMinutes,
     cookTimeMinutes = cookTimeMinutes,
     servings = servings,
@@ -32,6 +33,7 @@ internal fun Recipe.toEntity(savedAt: Long) = RecipeEntity(
     image = imageUrl,
     rating = rating,
     savedAt = savedAt,
+    reviewCount = reviewCount,
 )
 
 internal fun Recipe.toDetailsEntity() = RecipeDetailsEntity(
@@ -53,6 +55,7 @@ internal fun SavedRecipeRelation.toDomain() = Recipe(
     difficulty = recipe.difficulty,
     imageUrl = recipe.image,
     rating = recipe.rating,
+    reviewCount = recipe.reviewCount,
     prepTimeMinutes = details?.prepTimeMinutes ?: 0,
     cookTimeMinutes = details?.cookTimeMinutes ?: 0,
     servings = details?.servings ?: 0,

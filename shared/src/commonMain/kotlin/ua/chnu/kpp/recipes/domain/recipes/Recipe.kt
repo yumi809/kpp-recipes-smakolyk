@@ -8,6 +8,7 @@ data class Recipe(
     val difficulty: String,
     val imageUrl: String,
     val rating: Double,
+    val reviewCount: Int = 0,
     val prepTimeMinutes: Int,
     val cookTimeMinutes: Int,
     val servings: Int,

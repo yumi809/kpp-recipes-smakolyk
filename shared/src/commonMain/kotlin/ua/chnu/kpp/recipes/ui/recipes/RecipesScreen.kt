@@ -96,7 +96,7 @@ private fun RecipeCard(item: RecipeItem, onToggle: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    stringResource(Res.string.recipe_stats, recipe.rating.oneDecimal(), recipe.totalTimeMinutes, recipe.caloriesPerServing),
+                    stringResource(Res.string.recipe_stats, recipe.rating.oneDecimal(), recipe.totalTimeMinutes, recipe.caloriesPerServing, recipe.reviewCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

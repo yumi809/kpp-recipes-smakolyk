@@ -99,7 +99,7 @@ private fun SavedRecipeCard(recipe: Recipe, onRemove: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    stringResource(Res.string.recipe_stats, recipe.rating.oneDecimal(), recipe.totalTimeMinutes, recipe.caloriesPerServing),
+                    stringResource(Res.string.recipe_stats, recipe.rating.oneDecimal(), recipe.totalTimeMinutes, recipe.caloriesPerServing, recipe.reviewCount),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 // 1:1 relation (recipe_details)
