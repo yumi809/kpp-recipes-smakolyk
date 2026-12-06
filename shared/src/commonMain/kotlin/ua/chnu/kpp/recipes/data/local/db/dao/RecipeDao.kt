@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import ua.chnu.kpp.recipes.data.local.db.entity.IngredientEntity
 import ua.chnu.kpp.recipes.data.local.db.entity.RecipeDetailsEntity
 import ua.chnu.kpp.recipes.data.local.db.entity.RecipeEntity
+import ua.chnu.kpp.recipes.data.local.db.entity.RecipeMealTypeEntity
 import ua.chnu.kpp.recipes.data.local.db.relation.RecipeWithDetails
 import ua.chnu.kpp.recipes.data.local.db.relation.RecipeWithIngredients
 import ua.chnu.kpp.recipes.data.local.db.relation.SavedRecipeRelation
@@ -28,16 +29,21 @@ interface RecipeDao {
     @Insert
     suspend fun insertIngredients(ingredients: List<IngredientEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMealTypes(mealTypes: List<RecipeMealTypeEntity>)
+
     /** Saves a recipe with all its children atomically; does nothing if it is already saved. */
     @Transaction
     suspend fun insertWithChildren(
         recipe: RecipeEntity,
         details: RecipeDetailsEntity,
         ingredients: List<IngredientEntity>,
+        mealTypes: List<RecipeMealTypeEntity> = emptyList(),
     ): Boolean {
         if (insert(recipe) == -1L) return false
         insertDetails(details.copy(recipeId = recipe.id))
         insertIngredients(ingredients.map { it.copy(recipeId = recipe.id) })
+        insertMealTypes(mealTypes.map { it.copy(recipeId = recipe.id) })
         return true
     }
 

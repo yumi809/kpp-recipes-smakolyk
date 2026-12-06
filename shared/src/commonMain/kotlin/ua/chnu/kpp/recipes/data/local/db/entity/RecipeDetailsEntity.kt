@@ -10,8 +10,8 @@ import androidx.room3.PrimaryKey
  * Entity2 — cooking details of a recipe (table `recipe_details`), one-to-one with [RecipeEntity]:
  * the unique index on `recipe_id` allows at most one row per recipe.
  *
- * Designed with a flaw on purpose (needed for the migrations in lab 10):
- * `meal_types` keeps a list in one text column ("Dinner, Lunch") instead of a separate table.
+ * Lab 10, version 4: the list column `meal_types` ("Dinner, Lunch") was moved to the table
+ * `recipe_meal_types` by the manual migration MIGRATION_3_4; this table was recreated without it.
  */
 @Entity(
     tableName = "recipe_details",
@@ -32,5 +32,4 @@ data class RecipeDetailsEntity(
     @ColumnInfo(name = "cook_time_minutes") val cookTimeMinutes: Int,
     val servings: Int,
     @ColumnInfo(name = "calories_per_serving") val caloriesPerServing: Int,
-    @ColumnInfo(name = "meal_types") val mealTypes: String,
 )

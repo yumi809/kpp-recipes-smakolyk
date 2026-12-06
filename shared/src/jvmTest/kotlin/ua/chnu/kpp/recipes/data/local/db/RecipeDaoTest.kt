@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runTest
 import ua.chnu.kpp.recipes.data.local.db.entity.IngredientEntity
 import ua.chnu.kpp.recipes.data.local.db.entity.RecipeDetailsEntity
 import ua.chnu.kpp.recipes.data.local.db.entity.RecipeEntity
+import ua.chnu.kpp.recipes.data.local.db.entity.RecipeMealTypeEntity
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -34,7 +35,7 @@ class RecipeDaoTest {
 
     private fun details(recipeId: Long) = RecipeDetailsEntity(
         recipeId = recipeId, prepTimeMinutes = 20, cookTimeMinutes = 15, servings = 4,
-        caloriesPerServing = 300, mealTypes = "Dinner, Lunch",
+        caloriesPerServing = 300,
     )
 
     private fun ingredients(recipeId: Long, vararg names: String) =
@@ -55,6 +56,19 @@ class RecipeDaoTest {
         assertEquals(listOf("Dough", "Tomato", "Cheese"), withIngredients.ingredients.sortedBy { it.position }.map { it.name })
 
         assertEquals(listOf(1L), dao.observeSavedIds().first())
+    }
+
+    @Test
+    fun mealTypes_savedAsRows_andDeletedWithRecipe() = runTest {
+        val dao = db.recipeDao()
+        dao.insertWithChildren(
+            recipe(1), details(1), emptyList(),
+            mealTypes = listOf(RecipeMealTypeEntity(1, "Dinner"), RecipeMealTypeEntity(1, "Lunch")),
+        )
+        assertEquals(setOf("Dinner", "Lunch"), dao.observeSavedRecipes().first().single().mealTypes.map { it.mealType }.toSet())
+
+        dao.deleteById(1)
+        assertTrue(dao.observeSavedRecipes().first().isEmpty())
     }
 
     @Test

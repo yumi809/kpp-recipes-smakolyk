@@ -14,12 +14,13 @@ import ua.chnu.kpp.recipes.data.local.db.dao.RecipeDetailsDao
 import ua.chnu.kpp.recipes.data.local.db.entity.IngredientEntity
 import ua.chnu.kpp.recipes.data.local.db.entity.RecipeDetailsEntity
 import ua.chnu.kpp.recipes.data.local.db.entity.RecipeEntity
+import ua.chnu.kpp.recipes.data.local.db.entity.RecipeMealTypeEntity
 
 const val DATABASE_FILE_NAME = "smakolyk.db"
 
 @Database(
-    entities = [RecipeEntity::class, RecipeDetailsEntity::class, IngredientEntity::class],
-    version = 3,
+    entities = [RecipeEntity::class, RecipeDetailsEntity::class, IngredientEntity::class, RecipeMealTypeEntity::class],
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), // + recipes.review_count (default 0)
@@ -42,6 +43,7 @@ expect object RecipesDatabaseConstructor : RoomDatabaseConstructor<RecipesDataba
 /** Shared configuration; only the builder (the file location) is platform-specific. */
 fun getRoomDatabase(builder: RoomDatabase.Builder<RecipesDatabase>): RecipesDatabase =
     builder
+        .addMigrations(MIGRATION_3_4) // automatic migrations need no registration
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

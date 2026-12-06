@@ -26,6 +26,7 @@ internal class RoomSavedRecipesRepository(
             recipe = recipe.toEntity(savedAt = clock.now().toEpochMilliseconds()),
             details = recipe.toDetailsEntity(),
             ingredients = recipe.toIngredientEntities(),
+            mealTypes = recipe.toMealTypeEntities(),
         )
     }
 

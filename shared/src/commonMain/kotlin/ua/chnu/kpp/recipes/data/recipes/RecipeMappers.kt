@@ -3,11 +3,10 @@ package ua.chnu.kpp.recipes.data.recipes
 import ua.chnu.kpp.recipes.data.local.db.entity.IngredientEntity
 import ua.chnu.kpp.recipes.data.local.db.entity.RecipeDetailsEntity
 import ua.chnu.kpp.recipes.data.local.db.entity.RecipeEntity
+import ua.chnu.kpp.recipes.data.local.db.entity.RecipeMealTypeEntity
 import ua.chnu.kpp.recipes.data.local.db.relation.SavedRecipeRelation
 import ua.chnu.kpp.recipes.data.remote.dto.RecipeDto
 import ua.chnu.kpp.recipes.domain.recipes.Recipe
-
-private const val MEAL_TYPES_SEPARATOR = ", "
 
 internal fun RecipeDto.toDomain() = Recipe(
     id = id,
@@ -42,8 +41,10 @@ internal fun Recipe.toDetailsEntity() = RecipeDetailsEntity(
     cookTimeMinutes = cookTimeMinutes,
     servings = servings,
     caloriesPerServing = caloriesPerServing,
-    mealTypes = mealTypes.joinToString(MEAL_TYPES_SEPARATOR),
 )
+
+internal fun Recipe.toMealTypeEntities() =
+    mealTypes.distinct().map { RecipeMealTypeEntity(recipeId = id, mealType = it) }
 
 internal fun Recipe.toIngredientEntities() =
     ingredients.mapIndexed { index, name -> IngredientEntity(recipeId = id, position = index, name = name) }
@@ -60,6 +61,6 @@ internal fun SavedRecipeRelation.toDomain() = Recipe(
     cookTimeMinutes = details?.cookTimeMinutes ?: 0,
     servings = details?.servings ?: 0,
     caloriesPerServing = details?.caloriesPerServing ?: 0,
-    mealTypes = details?.mealTypes?.split(MEAL_TYPES_SEPARATOR)?.filter { it.isNotBlank() }.orEmpty(),
+    mealTypes = mealTypes.map { it.mealType }.sorted(),
     ingredients = ingredients.sortedBy { it.position }.map { it.name },
 )

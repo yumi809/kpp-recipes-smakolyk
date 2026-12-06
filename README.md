@@ -96,8 +96,44 @@ every lab is a separate commit.
   update / deleteById of Dao2 and Dao3), `ToggleSavedRecipeTest`.
 - Checked on the Android emulator: saved recipes are still there after the app process is killed and restarted.
 
+## Lab 10 — Room migrations (one change = one version)
+
+Every step is a separate commit with its exported schema (`shared/schemas/.../1.json`–`4.json`).
+After each step the app was installed over the previous build on the Android emulator **without deleting the
+database** — the recipes saved in version 1 stayed visible.
+
+| Version | Change | Migration | Commit |
+|---|---|---|---|
+| 1 → 2 | new NOT NULL column `recipes.review_count`, `@ColumnInfo(defaultValue = "0")` | automatic, `AutoMigration(from = 1, to = 2)` → `ALTER TABLE recipes ADD COLUMN review_count INTEGER NOT NULL DEFAULT 0` | `[Lab 10] DB version 2` |
+| 2 → 3 | rename `recipes.image` → `image_url` | automatic with `@RenameColumn class Migration2To3 : AutoMigrationSpec` | `[Lab 10] DB version 3` |
+| 3 → 4 | `recipe_details.meal_types` (`"Snack, Dessert"`) moved to the new table `recipe_meal_types` (one row per meal type, 1:N), `recipe_details` recreated without that column | **manual** `MIGRATION_3_4`, registered with `builder.addMigrations(MIGRATION_3_4)` | `[Lab 10] DB version 4` |
+
+- **2 → 3, build without the spec first** — Room cannot tell a rename from "drop + add" and stops the build:
+  `AutoMigration Failure: Please declare an interface extending 'AutoMigrationSpec', and annotate with the
+  @RenameColumn or @DeleteColumn annotation to specify the change to be performed`. With the spec Room recreates
+  `recipes` and copies `image` into `image_url`.
+- **`MIGRATION_3_4`** (`data/local/db/Migrations.kt`): `CREATE TABLE recipe_meal_types` (SQL from `4.json`) →
+  `INSERT … SELECT` with a recursive CTE that splits the text by commas and trims spaces →
+  `CREATE TABLE _new_recipe_details` (SQL from `4.json`) → `INSERT … SELECT` that copies the ids →
+  `DROP TABLE recipe_details` → `ALTER TABLE … RENAME` → `CREATE UNIQUE INDEX index_recipe_details_recipe_id`.
+- **Tests** (`shared/src/jvmTest/.../MigrationTest.kt`, `MigrationTestHelper` + exported schemas):
+  - `migrate1To2_oldRowsGetDefaultReviewCount` — old rows get `review_count = 0`;
+  - `migrate2To3_keepsDataInRenamedColumn` — the value is in `image_url`, children of the recreated table survive;
+  - `migrate3To4_splitsMealTypesIntoTable_keepsIdsAndLinks` — `"Dinner, Lunch"` → two rows, empty list → no rows,
+    ids of `recipe_details` unchanged, links to `recipes` kept, `PRAGMA foreign_key_check` is clean;
+  - `migrateAll_from1To4` — end-to-end: a version 1 database with data goes through all migrations;
+  - `appConfiguration_opensVersion1Database` — opens a version 1 file with `getRoomDatabase()` (as the app does)
+    and reads the recipe with details, ingredients and meal types through the DAO.
+- On the emulator the database file of version 1 was checked after the last step: `PRAGMA user_version = 4`,
+  `recipe_details` ids unchanged, meal types split into `recipe_meal_types`.
+
+| Network page (lab 9) | Database page (lab 9) | Version 4 with data from version 1 |
+|---|---|---|
+| ![](docs/screenshots/lab9-recipes-network.png) | ![](docs/screenshots/lab9-saved-database.png) | ![](docs/screenshots/lab10-v4-saved-after-migrations.png) |
+
 ## Run
 
 - Android: `./gradlew :androidApp:assembleDebug` (or Run in Android Studio)
 - Desktop: `./gradlew :desktopApp:run`
+- Tests (DAO + migrations): `./gradlew :shared:jvmTest`
 - iOS: open `iosApp` in Xcode (macOS only)
