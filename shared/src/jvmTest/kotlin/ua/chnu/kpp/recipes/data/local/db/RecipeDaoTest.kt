@@ -29,7 +29,7 @@ class RecipeDaoTest {
     fun tearDown() = db.close()
 
     private fun recipe(id: Long, name: String = "Recipe $id", savedAt: Long = id) = RecipeEntity(
-        id = id, name = name, cuisine = "Italian", difficulty = "Easy", image = "img$id", rating = 4.5, savedAt = savedAt,
+        id = id, name = name, cuisine = "Italian", difficulty = "Easy", imageUrl = "img$id", rating = 4.5, savedAt = savedAt,
     )
 
     private fun details(recipeId: Long) = RecipeDetailsEntity(

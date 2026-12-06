@@ -12,6 +12,7 @@ import androidx.room3.PrimaryKey
  *
  * Lab 10, version 2: `review_count` added — a new NOT NULL column, so it needs a default value
  * for the rows that already exist (automatic migration 1 -> 2).
+ * Lab 10, version 3: column `image` renamed to `image_url` (automatic migration 2 -> 3 with a spec).
  */
 @Entity(tableName = "recipes")
 data class RecipeEntity(
@@ -19,7 +20,7 @@ data class RecipeEntity(
     val name: String,
     val cuisine: String,
     val difficulty: String,
-    val image: String,
+    @ColumnInfo(name = "image_url") val imageUrl: String,
     val rating: Double,
     @ColumnInfo(name = "saved_at") val savedAt: Long,
     @ColumnInfo(name = "review_count", defaultValue = "0") val reviewCount: Int = 0,

@@ -46,6 +46,26 @@ class MigrationTest {
         }
         connection.close()
     }
+
+    @Test
+    fun migrate2To3_keepsDataInRenamedColumn() = runTest {
+        helper.createDatabase(2).apply {
+            insertVersion1Recipe(this) // the v1 columns still exist in v2, review_count gets its default
+            execSQL("UPDATE recipes SET review_count = 98 WHERE id = 1")
+            close()
+        }
+
+        val connection = helper.runMigrationsAndValidate(3)
+
+        connection.querySingleRow("SELECT image_url, review_count FROM recipes WHERE id = 1") {
+            assertEquals("https://cdn.dummyjson.com/recipe-images/1.webp", getText(0))
+            assertEquals(98, getLong(1))
+        }
+        // `recipes` is recreated by Room (DROP + RENAME) - the children with ON DELETE CASCADE must survive
+        connection.querySingleRow("SELECT COUNT(*) FROM ingredients WHERE recipe_id = 1") { assertEquals(2, getLong(0)) }
+        connection.querySingleRow("SELECT COUNT(*) FROM recipe_details WHERE recipe_id = 1") { assertEquals(1, getLong(0)) }
+        connection.close()
+    }
 }
 
 /** A recipe with its details and two ingredients, written with the SQL of schema version 1. */

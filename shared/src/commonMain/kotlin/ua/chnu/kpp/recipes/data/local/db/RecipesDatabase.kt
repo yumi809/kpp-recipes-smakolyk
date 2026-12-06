@@ -19,10 +19,11 @@ const val DATABASE_FILE_NAME = "smakolyk.db"
 
 @Database(
     entities = [RecipeEntity::class, RecipeDetailsEntity::class, IngredientEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), // + recipes.review_count (default 0)
+        AutoMigration(from = 2, to = 3, spec = Migration2To3::class), // recipes.image -> image_url
     ],
 )
 @ConstructedBy(RecipesDatabaseConstructor::class)
