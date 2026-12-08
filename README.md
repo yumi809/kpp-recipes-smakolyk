@@ -131,9 +131,54 @@ database** — the recipes saved in version 1 stayed visible.
 |---|---|---|
 | ![](docs/screenshots/lab9-recipes-network.png) | ![](docs/screenshots/lab9-saved-database.png) | ![](docs/screenshots/lab10-v4-saved-after-migrations.png) |
 
+## Lab 11 — unit tests and instrumented tests
+
+Unit tests live in `shared/src/commonTest` (they run on every target: JVM, Android, iOS), instrumented tests in
+`shared/src/androidDeviceTest` (they run on an Android device / emulator). Configuration: `withDeviceTestBuilder`
+with `AndroidJUnitRunner` in `shared/build.gradle.kts`, dependencies `androidx.test:runner`, `androidx.test.ext:junit`,
+`room3-testing`. Fakes for repositories are in `commonTest/.../testing/Fakes.kt`.
+
+**1. Mappers (unit)**
+
+| Test class | What is checked |
+|---|---|
+| `data/recipes/RecipeMappersTest` (9) | `RecipeDto.toDomain()` (all fields, default values), `Recipe.toEntity(savedAt)`, `toDetailsEntity()` (1:1 row), `toIngredientEntities()` (order in `position`), `toMealTypeEntities()` (no duplicates), `SavedRecipeRelation.toDomain()` (sorting, missing details → zeros), round trip domain → Room rows → domain |
+| `data/auth/AuthMappersTest` (3) | `LoginResponseDto.toDomain()` drops the tokens, `UserDto.toDomain()` (`image` → `avatarUrl`), `DataError.toLoginFailure()` for every error |
+
+The auth mappers were private inside `RemoteAuthRepository`; they were moved to `data/auth/AuthMappers.kt` (internal)
+so they can be tested.
+
+**2. ViewModels (unit)** — `Dispatchers.setMain(UnconfinedTestDispatcher())` (`testing/MainDispatcherTest`),
+`StateFlow` with `WhileSubscribed` is collected in `backgroundScope`, one-off effects are read from the `Channel`.
+
+| Test class | Scenarios |
+|---|---|
+| `RecipesViewModelTest` (6) | loading until the response, saved recipes are marked, error → Retry, toggle saves + `Saved` effect, second toggle removes + `Removed` effect, removal on the "Saved" tab updates the bookmark |
+| `SavedRecipesViewModelTest` (4) | initial loading state, list from the database, `Remove` intent, recipe saved on the first tab appears |
+| `LoginViewModelTest` (8) | no errors while typing, empty form → errors + focus on username, short password → focus on password, live re-validation, success → `NavigateToHome` (username trimmed), wrong password / no internet → snackbar error, password visibility |
+| `OnboardingViewModelTest` (5) | first page, "Next" scrolls, page settled, "Next" on the last page and "Skip" save the flag and open login |
+| `HomeViewModelTest` (3) | loads the user, error → Retry, sign out |
+| `AppViewModelTest` (3) | start screen: onboarding / login / home |
+
+**3. Instrumented tests of the database (Android emulator)**
+
+| Test class | What is checked on the device |
+|---|---|
+| `RecipeDaoInstrumentedTest` (5) | in-memory database from the Android `Context`: 1:1 and 1:N relations, duplicate insert ignored, `CASCADE` delete of all child tables, `Flow` emits after every change, update/delete in the child DAOs |
+| `SavedRecipesRepositoryInstrumentedTest` (3) | database **file** opened like in the app (`getRoomDatabase`): recipe saved through the repository is read back unchanged, data survives closing and reopening the database, bookmark toggle saves and deletes |
+| `MigrationInstrumentedTest` (2) | `MigrationTestHelper(instrumentation, …)`: a version 1 file migrates to version 4 without data loss; the app configuration opens a version 1 file (the Room Gradle plugin packs `shared/schemas` into the test APK) |
+
+Results: `./gradlew :shared:jvmTest` — 58 tests, 0 failures; `./gradlew :shared:connectedAndroidDeviceTest`
+on the emulator (Medium Phone, API 37) — 57 tests (47 common + 10 instrumented), 0 failures.
+
+| Report on the emulator | Instrumented database tests |
+|---|---|
+| ![](docs/screenshots/lab11-device-tests-summary.png) | ![](docs/screenshots/lab11-device-tests-database.png) |
+
 ## Run
 
 - Android: `./gradlew :androidApp:assembleDebug` (or Run in Android Studio)
 - Desktop: `./gradlew :desktopApp:run`
-- Tests (DAO + migrations): `./gradlew :shared:jvmTest`
+- Unit tests (mappers, ViewModels, DAO, migrations): `./gradlew :shared:jvmTest`
+- Instrumented tests (emulator or device connected): `./gradlew :shared:connectedAndroidDeviceTest`
 - iOS: open `iosApp` in Xcode (macOS only)

@@ -5,8 +5,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.auth.authProvider
 import io.ktor.client.plugins.auth.providers.BearerAuthProvider
 import kotlinx.coroutines.flow.Flow
-import ua.chnu.kpp.recipes.data.auth.dto.LoginResponseDto
-import ua.chnu.kpp.recipes.data.auth.dto.UserDto
 import ua.chnu.kpp.recipes.domain.auth.AuthRepository
 import ua.chnu.kpp.recipes.domain.auth.UserProfile
 import ua.chnu.kpp.recipes.domain.common.Result
@@ -48,7 +46,3 @@ internal class RemoteAuthRepository(
         client.authProvider<BearerAuthProvider>()?.clearToken()
     }
 }
-
-private fun LoginResponseDto.toDomain() = UserProfile(id, username, firstName, lastName, email, image)
-
-private fun UserDto.toDomain() = UserProfile(id, username, firstName, lastName, email, image)

@@ -42,6 +42,12 @@ kotlin {
         withHostTest {
             isIncludeAndroidResources = true
         }
+        // Lab 11: instrumented tests (androidDeviceTest) run on a device / emulator
+        withDeviceTestBuilder {
+            sourceSetTreeName = "test"
+        }.configure {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
     }
 
     sourceSets {
@@ -90,6 +96,11 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
         jvmTest.dependencies {
+            implementation(libs.androidx.room3.testing)
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.androidx.testRunner)
+            implementation(libs.androidx.testExt.junit)
             implementation(libs.androidx.room3.testing)
         }
         jvmMain.dependencies {
